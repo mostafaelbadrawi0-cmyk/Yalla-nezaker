@@ -34,9 +34,22 @@ CREATE TABLE IF NOT EXISTS materials (
   id TEXT NOT NULL,
   name TEXT NOT NULL,
   mime TEXT NOT NULL,
-  size INTEGER NOT NULL CHECK(size > 0 AND size <= 4194304),
-  content BLOB NOT NULL,
+  size INTEGER NOT NULL CHECK(size > 0 AND size <= 209715200),
+  object_key TEXT NOT NULL,
   created_at TEXT NOT NULL,
   PRIMARY KEY(user_id,id)
 );
 CREATE INDEX IF NOT EXISTS materials_user_created ON materials(user_id,created_at);
+CREATE TABLE IF NOT EXISTS material_uploads (
+  user_id TEXT NOT NULL REFERENCES users(github_id) ON DELETE CASCADE,
+  id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size INTEGER NOT NULL CHECK(size > 0 AND size <= 209715200),
+  object_key TEXT NOT NULL,
+  upload_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(user_id,id),
+  UNIQUE(object_key,upload_id)
+);
+CREATE INDEX IF NOT EXISTS material_uploads_user_created ON material_uploads(user_id,created_at);
