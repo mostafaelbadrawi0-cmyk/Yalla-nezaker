@@ -1,6 +1,6 @@
 import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs";
-const API = "https://mizakarty-api.mostafaelbadrawi0.workers.dev";
+const API = "https://mizakarty-study.mostafaelbadrawi0.workers.dev";
 let selectedFile = null;
 const fileInput = document.getElementById("file");
 fileInput.accept = ".pdf,application/pdf";
