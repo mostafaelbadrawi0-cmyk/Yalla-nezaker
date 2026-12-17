@@ -88,8 +88,7 @@ async function study(task, playAudio = false) {
       for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 50); pageNo++) {
         const page = await pdf.getPage(pageNo);
         const pageText = await page.getTextContent();
-        text += pageText.items.map(item => item.str).join(" ") + "
-";
+        text += pageText.items.map(item => item.str).join(" ") + "\n";
         if (text.length >= 24000) break;
       }
       text = text.slice(0, 24000).trim();
@@ -112,9 +111,7 @@ async function study(task, playAudio = false) {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "تعذر معالجة الملف.");
-    result.textContent = data.result + (scannedPageCount > 6 ? "
-
-ملاحظة: تمت قراءة أول 6 صفحات ممسوحة ضوئيًا فقط." : "");
+    result.textContent = data.result + (scannedPageCount > 6 ? "\n\nملاحظة: تمت قراءة أول 6 صفحات ممسوحة ضوئيًا فقط." : "");
     if (playAudio) speak(data.result);
   } catch (error) {
     result.textContent = "تعذر إكمال الطلب: " + error.message;
