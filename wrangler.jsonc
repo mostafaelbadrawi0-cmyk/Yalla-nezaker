@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "yalla-nezaker",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yalla-nezaker-data",
+      "database_id": "1bd0d9be-6c1d-440d-bdfc-a84e5a269e94"
+    }
+  ],
+  "vars": { "ALLOWED_GITHUB_LOGIN": "mostafaelbadrawi0-cmyk" },
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*", "/auth", "/auth/*"]
+  }
+}
