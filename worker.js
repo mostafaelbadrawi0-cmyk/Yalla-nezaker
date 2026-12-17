@@ -1,8 +1,9 @@
 const ALLOWED_ORIGIN = "https://yalla-nezaker.mostafaelbadrawi0.workers.dev";
 const MAX_TEXT = 24000;
 const MAX_IMAGE = 1300000;
-const MAX_FILE = 4 * 1024 * 1024;
-const MAX_USER_STORAGE = 100 * 1024 * 1024;
+const MAX_FILE = 200 * 1024 * 1024;
+const MAX_USER_STORAGE = 5 * 1024 * 1024 * 1024;
+import { handleMaterialStorage } from "./storage.js";
 const encoder = new TextEncoder();
 
 function json(data, status = 200, headers = {}) {
@@ -63,6 +64,7 @@ async function study(request, env) {
 }
 async function api(request, env, user) {
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/materials")) return handleMaterialStorage(request, env, user);
   if (request.method === "GET" && url.pathname === "/api/sync") {
     const [schedule, materials, stats] = await Promise.all([
       env.DB.prepare("SELECT id,title,subject,starts_at,minutes,completed,created_at FROM schedule_items WHERE user_id=? ORDER BY starts_at ASC LIMIT 300").bind(user.id).all(),
@@ -127,7 +129,7 @@ async function api(request, env, user) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/api/health") return json({ok:true, service:"yalla-nezaker", storage:"D1"});
+    if (request.method === "GET" && url.pathname === "/api/health") return json({ok:true, service:"yalla-nezaker", storage:"R2 + D1", totalStorageBytes:5*1024*1024*1024, maxFileBytes:200*1024*1024});
     if (url.pathname === "/auth/login" && request.method === "GET") {
       if (!env.OAUTH_CLIENT_ID) return json({error:"لم يكتمل إعداد تسجيل الدخول."},503);
       const state = randomToken(32), expires = new Date(Date.now() + 10 * 60 * 1000).toISOString();
@@ -160,7 +162,7 @@ export default {
     }
     if (url.pathname === "/auth/me" && request.method === "GET") {
       const user = await currentUser(request,env);
-      return json({user});
+      return json({user, loginEnabled:Boolean(env.OAUTH_CLIENT_ID)});
     }
     if (url.pathname === "/auth/logout" && request.method === "POST") {
       const token = cookie(request,"yn_session");
