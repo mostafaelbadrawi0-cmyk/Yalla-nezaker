@@ -1,5 +1,5 @@
 const MAX_FILE = 200 * 1024 * 1024;
-const MAX_USER_STORAGE = 5 * 1024 * 1024 * 1024;
+const MAX_TOTAL_STORAGE = 5 * 1024 * 1024 * 1024;
 const CHUNK_SIZE = 8 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"]);
 
@@ -8,10 +8,10 @@ function json(data, status = 200) {
 }
 function fail(message, status = 400) { return json({ error: message }, status); }
 function safeName(name) { return String(name || "ملف").replace(/[\/\r\n\0]/g, "_").slice(0, 160) || "ملف"; }
-async function reservedBytes(env, userId) {
+async function reservedBytes(env) {
   const [saved, pending] = await Promise.all([
-    env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM materials WHERE user_id=?").bind(userId).first(),
-    env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM material_uploads WHERE user_id=?").bind(userId).first()
+    env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM materials").first(),
+    env.DB.prepare("SELECT COALESCE(SUM(size),0) AS total FROM material_uploads").first()
   ]);
   return Number(saved?.total || 0) + Number(pending?.total || 0);
 }
@@ -29,7 +29,7 @@ export async function handleMaterialStorage(request, env, user) {
     const size = Number(body.size);
     if (!Number.isSafeInteger(size) || size < 1 || size > MAX_FILE) return fail("الحد الأقصى للملف الواحد 200 ميجابايت.", 413);
     if (!ALLOWED_TYPES.has(mime)) return fail("احفظ ملف PDF أو صورة PNG أو JPEG أو WebP.");
-    if (await reservedBytes(env, user.id) + size > MAX_USER_STORAGE) return fail("اكتملت المساحة الإجمالية البالغة 5 جيجابايت.", 413);
+    if (await reservedBytes(env) + size > MAX_TOTAL_STORAGE) return fail("اكتملت مساحة الموقع المجانية البالغة 5 جيجابايت إجمالًا.", 413);
     const id = crypto.randomUUID();
     const objectKey = user.id + "/" + id;
     const createdAt = new Date().toISOString();
