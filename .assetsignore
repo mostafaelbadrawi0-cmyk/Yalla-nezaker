@@ -1,0 +1,6 @@
+/backend/
+/outputs/
+/worker.js
+/wrangler.jsonc
+/schema.sql
+/.assetsignore
